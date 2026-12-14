@@ -1,5 +1,6 @@
 /// <reference path="../../worker-configuration.d.ts" />
 
+import type { Link } from '#shared/schemas/link'
 import { readCompletedLinkMigrationMarker } from '../services/link-store/migration'
 import { createBackupJsonStream } from './backup-json-stream'
 import { iterateAllAuthoritativeLinks } from './link-store'

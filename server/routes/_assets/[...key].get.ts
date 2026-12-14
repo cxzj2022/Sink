@@ -1,3 +1,5 @@
+import { SlugSchema } from '#shared/schemas/link'
+
 const slugValidator = SlugSchema
 
 export default eventHandler(async (event) => {

@@ -1,3 +1,6 @@
+import { nanoid, SlugSchema } from '#shared/schemas/link'
+import { IMAGE_UPLOAD_KINDS, isIconType, isImageUploadKind } from '#shared/utils/image'
+
 const slugValidator = SlugSchema
 
 defineRouteMeta({

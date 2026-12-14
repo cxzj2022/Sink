@@ -1,3 +1,5 @@
+import type { Link } from '#shared/schemas/link'
+
 interface BackupJsonStreamOptions {
   version: string
   exportedAt: string
