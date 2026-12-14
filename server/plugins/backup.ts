@@ -10,6 +10,6 @@ export default defineNitroPlugin((nitroApp) => {
     }
 
     const env = event.env as Cloudflare.Env
-    await backupLinksToR2(env)
+    await backupLinks(env)
   })
 })

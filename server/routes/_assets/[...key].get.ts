@@ -1,11 +1,10 @@
-import { SlugSchema } from '#shared/schemas/link'
-
 const slugValidator = SlugSchema
 
 export default eventHandler(async (event) => {
-  const R2 = requireR2Bucket(event.context.cloudflare.env)
-  const key = getRouterParam(event, 'key')
+  const env = requireCloudflareEnv(event)
+  requireStorageConfigured(env)
 
+  const key = getRouterParam(event, 'key')
   if (!key) {
     throw createError({ status: 400, statusText: 'Key is required' })
   }
@@ -27,17 +26,11 @@ export default eventHandler(async (event) => {
     throw createError({ status: 400, statusText: 'Invalid slug format' })
   }
 
-  const object = await R2.get(key)
-
+  const object = await getStoredObject(env, key)
   if (!object) {
     throw createError({ status: 404, statusText: 'Image not found' })
   }
 
-  const contentType = object.httpMetadata?.contentType || 'application/octet-stream'
-
-  setHeader(event, 'Content-Type', contentType)
-  setHeader(event, 'Cache-Control', 'public, max-age=31536000, immutable')
-  setHeader(event, 'ETag', object.etag)
-
+  setHeader(event, 'content-type', object.contentType || 'application/octet-stream')
   return object.body
 })

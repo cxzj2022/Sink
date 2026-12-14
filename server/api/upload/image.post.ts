@@ -1,11 +1,8 @@
-import { nanoid, SlugSchema } from '#shared/schemas/link'
-import { IMAGE_UPLOAD_KINDS, isIconType, isImageUploadKind } from '#shared/utils/image'
-
 const slugValidator = SlugSchema
 
 defineRouteMeta({
   openAPI: {
-    description: 'Upload an image to R2 storage',
+    description: 'Upload an image to storage',
     requestBody: {
       required: true,
       content: {
@@ -26,7 +23,8 @@ defineRouteMeta({
 })
 
 export default eventHandler(async (event) => {
-  const R2 = requireR2Bucket(event.context.cloudflare.env)
+  const env = requireCloudflareEnv(event)
+  requireStorageConfigured(env)
 
   const formData = await readFormData(event)
   const file = formData.get('file') as File | null
@@ -74,14 +72,11 @@ export default eventHandler(async (event) => {
 
   const ext = isIconType(file.type) ? 'ico' : file.type.split('/')[1]
   const key = `images/${slug}/${nanoid(10)()}.${ext}`
-
   const arrayBuffer = await file.arrayBuffer()
-  await R2.put(key, arrayBuffer, {
-    httpMetadata: {
-      contentType: file.type,
-    },
-  })
+
+  await putStoredObject(env, key, new Uint8Array(arrayBuffer), file.type)
 
   const imageUrl = `/_assets/${key}`
+
   return { url: imageUrl, key }
 })
